@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book an appointment</title>
+</head>
+<body>
+    <h1>Book an appointment</h1>
+    <label>Patient name</label><br>
+    <input id="patientName"><br>
+    <label>Phone</label><br>
+    <input id="phone"><br>
+    <label>Doctor</label><br>
+    <select id="doctor"></select><br>
+    <label>Time slot</label><br>
+    <select id="slot"></select><br><br>
+    <button onclick="book()">Book appointment</button>
+    <div id="result"></div>
+
+    <script>
+        async function loadOptions(){
+            const res = await fetch('/options');
+            const data = await res.json();
+            let d = '';
+            for(let i=0;i<data.doctors.length;i++){
+                d += '<option>'+data.doctors[i]+'</option>';
+            }
+            let s = '';
+            for(let i=0;i<data.slots.length;i++){
+                s += '<option>'+data.slots[i]+'</option>';
+            }
+            document.getElementById('doctor').innerHTML = d;
+            document.getElementById('slot').innerHTML = s;
+        }
+
+        async function book(){
+            const body = {
+                patientName: document.getElementById('patientName').value,
+                phone: document.getElementById('phone').value,
+                doctor: document.getElementById('doctor').value,
+                slot: document.getElementById('slot').value
+            };
+            const res = await fetch('/book',{
+                method:'POST',
+                headers:{'Content-Type':'application/json'},
+                body:JSON.stringify(body)
+            });
+            const data = await res.json();
+            if (res.ok) {
+                sessionStorage.setItem('bookingConfirmation', JSON.stringify(data));
+                window.location.href = '/confirmation.html';
+                return;
+            }
+
+            const result = document.getElementById('result');
+            result.textContent = data.title + ': ' + data.message;
+        }
+
+        loadOptions();
+    </script>
+</body>
+</html>
